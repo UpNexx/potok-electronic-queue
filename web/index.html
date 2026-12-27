@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Поток — электронная очередь</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h6' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">≋</span>
+      <div>
+        <strong>Поток</strong>
+        <span class="brand-sub">электронная очередь</span>
+      </div>
+    </div>
+    <nav class="pills" aria-label="Разделы">
+      <button class="pill is-active" data-view="terminal">Терминал</button>
+      <button class="pill" data-view="board">Табло</button>
+      <button class="pill" data-view="operator">Оператор</button>
+      <button class="pill" data-view="admin">Администратор</button>
+    </nav>
+    <div class="clock" id="clock">--:--</div>
+  </header>
+
+  <main>
+    <!-- ТЕРМИНАЛ ПОЛУЧЕНИЯ ТАЛОНА -->
+    <section class="view is-active" id="view-terminal">
+      <div class="terminal-grid">
+        <div class="terminal-copy">
+          <p class="eyebrow">Электронная очередь</p>
+          <h1>Добро пожаловать!<br>Выберите услугу</h1>
+          <p class="lead">Нажмите на нужную услугу — система мгновенно выдаст электронный талон с номером и оценит время ожидания.</p>
+          <div class="service-list" id="service-list" role="list"></div>
+          <p class="hint">Талон действует в течение текущего рабочего дня. Следите за вызовом на табло.</p>
+        </div>
+        <aside class="ticket-card" id="ticket-card" aria-live="polite">
+          <div class="ticket-empty">
+            <div class="ticket-empty-icon">🎫</div>
+            <h2>Ваш талон появится здесь</h2>
+            <p>Выберите услугу слева, чтобы получить номер и занять место в очереди.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ТАБЛО ОЧЕРЕДИ -->
+    <section class="view" id="view-board">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Табло зала ожидания</p>
+          <h1>Очередь сегодня</h1>
+        </div>
+        <div class="board-summary">
+          <div class="metric"><span id="board-waiting">0</span><small>ожидают</small></div>
+          <div class="metric"><span id="board-windows">0</span><small>окон открыто</small></div>
+        </div>
+      </div>
+      <div class="window-grid" id="board-windows-grid"></div>
+      <div class="board-lower">
+        <div class="panel">
+          <h2>Ожидают вызова</h2>
+          <div class="queue-list" id="board-waiting-list"></div>
+        </div>
+        <div class="panel">
+          <h2>Обслужены</h2>
+          <div class="queue-list" id="board-recent-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОПЕРАТОР -->
+    <section class="view" id="view-operator">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Рабочее место оператора</p>
+          <h1>Окно и вызов посетителей</h1>
+        </div>
+        <button class="btn ghost" id="operator-logout-btn" hidden>Выйти</button>
+      </div>
+      <div id="operator-login" class="panel narrow">
+        <h2>Вход для оператора</h2>
+        <p class="muted">Демонстрационные учётные записи: <code>operator1</code> / <code>operator123</code>, <code>operator2</code> / <code>operator123</code>.</p>
+        <form id="operator-login-form" class="form">
+          <label>Имя пользователя<input name="username" autocomplete="username" required value="operator1"></label>
+          <label>Пароль<input name="password" type="password" autocomplete="current-password" required value="operator123"></label>
+          <button class="btn primary" type="submit">Войти</button>
+          <p class="form-error" id="operator-login-error"></p>
+        </form>
+      </div>
+      <div id="operator-workspace" hidden>
+        <div class="operator-grid">
+          <div class="panel current-ticket" id="operator-current"></div>
+          <div class="panel">
+            <div class="panel-row">
+              <h2>Очередь к вашему окну</h2>
+              <div class="call-row">
+                <select id="operator-service-filter" title="Только выбранная услуга"><option value="">Все услуги окна</option></select>
+                <button class="btn primary" id="operator-call-next">Вызвать следующего</button>
+              </div>
+            </div>
+            <div class="queue-list" id="operator-waiting-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- АДМИНИСТРАТОР -->
+    <section class="view" id="view-admin">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Панель администратора</p>
+          <h1>Статистика, услуги, пользователи</h1>
+        </div>
+        <button class="btn ghost" id="admin-logout-btn" hidden>Выйти</button>
+      </div>
+      <div id="admin-login" class="panel narrow">
+        <h2>Вход для администратора</h2>
+        <p class="muted">Демонстрационная учётная запись: <code>admin</code> / <code>admin123</code>.</p>
+        <form id="admin-login-form" class="form">
+          <label>Имя пользователя<input name="username" autocomplete="username" required value="admin"></label>
+          <label>Пароль<input name="password" type="password" autocomplete="current-password" required value="admin123"></label>
+          <button class="btn primary" type="submit">Войти</button>
+          <p class="form-error" id="admin-login-error"></p>
+        </form>
+      </div>
+      <div id="admin-workspace" hidden>
+        <div class="metric-grid">
+          <div class="metric-card"><small>Всего талонов</small><strong id="stat-total">0</strong></div>
+          <div class="metric-card"><small>Обслужено</small><strong id="stat-served">0</strong></div>
+          <div class="metric-card"><small>Ожидают</small><strong id="stat-waiting">0</strong></div>
+          <div class="metric-card"><small>Ср. ожидание, мин</small><strong id="stat-avg-wait">—</strong></div>
+          <div class="metric-card"><small>Ср. обслуживание, мин</small><strong id="stat-avg-service">—</strong></div>
+        </div>
+        <div class="panel">
+          <h2>Нагрузка по услугам</h2>
+          <div id="stat-services" class="stat-services"></div>
+        </div>
+        <div class="admin-columns">
+          <div class="panel">
+            <h2>Справочник услуг</h2>
+            <table class="table">
+              <thead><tr><th>Префикс</th><th>Услуга</th><th>Мин.</th></tr></thead>
+              <tbody id="admin-services-body"></tbody>
+            </table>
+            <form id="admin-service-form" class="form inline-form">
+              <input name="prefix" placeholder="Буква" maxlength="1" required>
+              <input name="name" placeholder="Название услуги" required>
+              <input name="avg_minutes" type="number" min="1" max="240" value="10" title="Среднее время, мин" required>
+              <button class="btn" type="submit">Добавить услугу</button>
+            </form>
+            <p class="form-error" id="admin-service-error"></p>
+          </div>
+          <div class="panel">
+            <h2>Пользователи</h2>
+            <table class="table">
+              <thead><tr><th>Логин</th><th>Роль</th><th>Окно</th><th>Статус</th></tr></thead>
+              <tbody id="admin-users-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>«Поток» — учебный ИТ-проект · электронная очередь для организации</span>
+    <span id="api-status" class="status-dot"><i></i> подключение…</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
