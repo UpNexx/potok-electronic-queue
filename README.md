@@ -108,11 +108,12 @@ electronic-queue/
 
 Подробности, матрица прав и порядок слияния — в [docs/04-isr.md](docs/04-isr.md).
 
-## Статус публикации
+## Публичный репозиторий
 
-Репозиторий ведётся локально. Публикация на GitHub на момент оформления работы
-**не выполнялась** (в браузере не было активной авторизованной сессии GitHub).
-Порядок публикации описан в [docs/06-deployment.md](docs/06-deployment.md#публикация-на-github).
+Проект опубликован на GitHub (видимость — **Public**):
+<https://github.com/UpNexx/potok-electronic-queue>
+
+Основная ветка — `main`; текущая разработка — `develop`; ветки этапов ЖЦ — `feature/01-initiation` … `feature/07-operation-support`.
 
 ## Лицензия
 
