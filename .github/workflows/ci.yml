@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+
+      - name: Check JavaScript syntax
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - run: node --check web/assets/app.js
+
+      - name: SQLite schema smoke check
+        run: |
+          python - <<'PY'
+          import sqlite3, pathlib
+          sql = pathlib.Path('src/queue_app/schema.sql').read_text(encoding='utf-8')
+          conn = sqlite3.connect(':memory:')
+          conn.executescript(sql)
+          tables = {r[0] for r in conn.execute("select name from sqlite_master where type='table'")}
+          assert {'services', 'windows', 'users', 'tickets'} <= tables, tables
+          print('schema OK:', sorted(tables))
+          PY
