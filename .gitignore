@@ -1,0 +1,29 @@
+# runtime data and local databases
+data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+backups/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# environment and editors
+.env
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+
+# test temporary databases
+tests/_tmp/
+
+# report build artifacts
+build/
+dist/
